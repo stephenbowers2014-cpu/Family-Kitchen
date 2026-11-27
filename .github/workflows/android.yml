@@ -15,7 +15,20 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - run: gradle -p project assembleDebug -Pandroid.useAndroidX=true
+      - name: Fix Android and Java compatibility
+        run: |
+          echo "android.useAndroidX=true" >> project/gradle.properties
+          cat >> project/app/build.gradle <<'EOF'
+
+          android {
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+          }
+          EOF
+      - name: Compile APK
+        run: gradle -p project assembleDebug -Pandroid.useAndroidX=true
       - uses: actions/upload-artifact@v4
         with:
           name: Family-Kitchen-APK
