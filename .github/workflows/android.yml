@@ -1,23 +1,35 @@
-name: Build Family Kitchen
-on: [workflow_dispatch]
+name: Build Family Kitchen V23
+
+on:
+  workflow_dispatch:
+
 permissions:
   contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -q family_kitchen_android.zip -d project
+
+      - name: Extract V23 project
+        run: unzip -q family_kitchen_android_v23.zip -d project
+
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: '17'
+
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - run: gradle -p project assembleDebug -Pandroid.useAndroidX=true
+
+      - name: Compile V23 APK
+        run: gradle -p project assembleDebug -Pandroid.useAndroidX=true
+
       - uses: actions/upload-artifact@v4
         with:
-          name: Family-Kitchen-APK
+          name: Family-Kitchen-V23-APK
           path: project/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 7
