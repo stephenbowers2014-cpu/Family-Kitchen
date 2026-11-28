@@ -1,4 +1,4 @@
-name: Build Family Kitchen V10
+name: Build Family Kitchen
 on: [workflow_dispatch]
 permissions:
   contents: read
@@ -7,7 +7,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - run: unzip -q family_kitchen_v10_android.zip -d project
+      - run: unzip -q family_kitchen_android.zip -d project
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
@@ -15,20 +15,7 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: '8.9'
-      - name: Fix Android and Java compatibility
-        run: |
-          echo "android.useAndroidX=true" >> project/gradle.properties
-          cat >> project/app/build.gradle <<'EOF'
-
-          android {
-              compileOptions {
-                  sourceCompatibility JavaVersion.VERSION_17
-                  targetCompatibility JavaVersion.VERSION_17
-              }
-          }
-          EOF
-      - name: Compile APK
-        run: gradle -p project assembleDebug -Pandroid.useAndroidX=true
+      - run: gradle -p project assembleDebug -Pandroid.useAndroidX=true
       - uses: actions/upload-artifact@v4
         with:
           name: Family-Kitchen-APK
