@@ -1,4 +1,4 @@
-name: Build Family Kitchen V23
+name: Build Family Kitchen V29
 
 on:
   workflow_dispatch:
@@ -13,8 +13,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: Extract V23 project
-        run: unzip -q family_kitchen_android_v23.zip -d project
+      - name: Extract V29 project
+        run: unzip -q family_kitchen_android_v29.zip -d project
 
       - uses: actions/setup-java@v4
         with:
@@ -25,11 +25,11 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Compile V23 APK
+      - name: Compile V29 APK
         run: gradle -p project assembleDebug -Pandroid.useAndroidX=true
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Family-Kitchen-V23-APK
+          name: Family-Kitchen-V29-APK
           path: project/app/build/outputs/apk/debug/app-debug.apk
           retention-days: 7
