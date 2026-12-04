@@ -1,4 +1,4 @@
-name: Build Family Kitchen V40
+name: Build Family Kitchen 43
 
 on:
   workflow_dispatch:
@@ -8,31 +8,41 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
+      - uses: 
+actions/checkout@v7
+        with:
+          persist-credentials: false
 
-      - name: Extract V40 source
+      - name: Verify and extract Android source ZIP
+        shell: bash
         run: |
-          unzip -q family_kitchen_android_v40.zip -d project
-          grep -q 'versionCode 40' project/app/build.gradle
-          test -f project/app/src/main/assets/index.html
+          archive=Family-Kitchen-43-Android-Source.zip
+          unzip -tq "$archive"
+          unzip -q "$archive" 
+-d project
+          grep -Fq "applicationId 'uk.familykitchen.app'" project/app/build.gradle
+          grep -Fq 'versionCode 43;' project/app/build.gradle
+          grep -Fq "versionName '43.0'" project/app/build.gradle
+          test -s 
+project/app/src/main/assets/index.html
 
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: '17'
 
-      - uses: gradle/actions/setup-gradle@v4
+      - uses: gradle/actions/setup-gradle@v6
         with:
-          gradle-version: '8.9'
+          gradle-version: 
+'8.9'
 
-      - name: Compile V40 APK
-        run: gradle -p project assembleDebug -Pandroid.useAndroidX=true
+      - name: Assemble debug APK
+        run: gradle --no-daemon -p project assembleDebug
 
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
-          name: Family-Kitchen-V40-APK
+          name: Family-Kitchen-43-debug
           path: project/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-          retention-days: 7
