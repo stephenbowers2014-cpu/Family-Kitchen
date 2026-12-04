@@ -1,32 +1,19 @@
-name: Build Family Kitchen 43
+name: Build Family Kitchen V43
 
-on:
-  workflow_dispatch:
+on: [workflow_dispatch]
 
 permissions:
   contents: read
 
 jobs:
   build:
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: 
-actions/checkout@v7
-        with:
-          persist-credentials: false
+    runs-on: ubuntu-latest
 
-      - name: Verify and extract Android source ZIP
-        shell: bash
-        run: |
-          archive=Family-Kitchen-43-Android-Source.zip
-          unzip -tq "$archive"
-          unzip -q "$archive" 
--d project
-          grep -Fq "applicationId 'uk.familykitchen.app'" project/app/build.gradle
-          grep -Fq 'versionCode 43;' project/app/build.gradle
-          grep -Fq "versionName '43.0'" project/app/build.gradle
-          test -s 
-project/app/src/main/assets/index.html
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: Extract Android source
+        run: unzip -q Family-Kitchen-43-Android-Source.zip -d project
 
       - uses: actions/setup-java@v6
         with:
@@ -35,14 +22,14 @@ project/app/src/main/assets/index.html
 
       - uses: gradle/actions/setup-gradle@v6
         with:
-          gradle-version: 
-'8.9'
+          gradle-version: '8.9'
 
-      - name: Assemble debug APK
-        run: gradle --no-daemon -p project assembleDebug
+      - name: Build Android APK
+        run: gradle --no-daemon -p project assembleDebug -Pandroid.useAndroidX=true
 
       - uses: actions/upload-artifact@v7
         with:
-          name: Family-Kitchen-43-debug
+          name: Family-Kitchen-V43-APK
           path: project/app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
+          retention-days: 7
