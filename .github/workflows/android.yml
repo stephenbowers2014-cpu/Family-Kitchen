@@ -1,4 +1,4 @@
-name: Build Family Kitchen V30
+name: Build Family Kitchen V40
 
 on:
   workflow_dispatch:
@@ -9,12 +9,14 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
       - uses: actions/checkout@v4
 
-      - name: Extract V30 project
-        run: unzip -q family_kitchen_android_v30.zip -d project
+      - name: Extract V40 source
+        run: |
+          unzip -q family_kitchen_android_v40.zip -d project
+          grep -q 'versionCode 40' project/app/build.gradle
+          test -f project/app/src/main/assets/index.html
 
       - uses: actions/setup-java@v4
         with:
@@ -25,11 +27,12 @@ jobs:
         with:
           gradle-version: '8.9'
 
-      - name: Compile V30 APK
+      - name: Compile V40 APK
         run: gradle -p project assembleDebug -Pandroid.useAndroidX=true
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Family-Kitchen-V30-APK
+          name: Family-Kitchen-V40-APK
           path: project/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
           retention-days: 7
